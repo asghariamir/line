@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Equation Explorer | Mathswell</title>
+    <link rel="icon" href="/logo-mathswell-square-mirror.ico" type="image/x-icon">
+    <link rel="icon" href="/logo-mathswell-square-mirror.svg" type="image/svg+xml">
+    
+    <!-- KaTeX for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    
+    <style>
+        /* Root variables */
+        :root {
+            --primary: #0f766e;
+            --primary-light: #10b981;
+            --background: #f7faf9;
+            --interactive: #e6fffb;
+            --text-primary: #212121;
+            --text-muted: #4b5563;
+            --accent-amber: #f59e0b;
+            --accent-red: #c62828;
+            --success: #10b981;
+        }
+        
+        /* Base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            padding-top: 60px;
+        }
+        
+        /* CENTERED Navigation */
+        .mathswell-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-bottom: 2px solid var(--primary);
+            padding: 0.75rem 1rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .mw-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* MathPal Disclosure Banner */
+        .ai-disclosure-banner {
+            background: var(--interactive);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* CENTERED Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background: var(--interactive);
+            color: var(--primary);
+        }
+        
+        /* Tab content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Content sections */
+        .hero-section {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .hero-section h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero-section p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .concept-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .concept-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .concept-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .concept-card .icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .concept-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .concept-card .math-display {
+            background: var(--interactive);
+            padding: 0.5rem;
+            border-radius: 6px;
+            margin: 0.5rem 0;
+            text-align: center;
+            font-family: 'Monaco', monospace;
+        }
+        
+        /* Interactive demo */
+        .demo-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        /* Preset Pills */
+        .preset-pills {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .preset-pill {
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .preset-pill:hover {
+            background: var(--interactive);
+            transform: translateY(-2px);
+        }
+        
+        .preset-pill.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Canvas container */
+        #demoCanvas, #explorerCanvas, #challengeCanvas {
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            background: white;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        /* Info displays */
+        .info-display {
+            background: var(--interactive);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: 'Monaco', monospace;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        /* Control panels */
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .control-group label {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .control-group input[type="range"] {
+            width: 100%;
+        }
+        
+        .control-group input[type="number"] {
+            padding: 0.5rem;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--interactive);
+        }
+        
+        /* Key insights */
+        .key-insights {
+            background: var(--interactive);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .key-insights h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .insight-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        /* Challenge workspace */
+        .mathpal-workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .workspace-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .workspace-panel h4 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .workspace-panel textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            font-size: 16px;
+            resize: vertical;
+        }
+        
+        /* Hint system */
+        .hint-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hint-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .hint-btn:hover {
+            background: var(--interactive);
+        }
+        
+        .hint-btn.used {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* MathPal thinking animation */
+        .mathpal-thinking {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+            color: var(--primary);
+            font-style: italic;
+        }
+        
+        .mathpal-thinking.active {
+            display: block;
+        }
+        
+        @keyframes mathpal-bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        @keyframes robot-blink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0.1; }
+        }
+        
+        .robot-eye {
+            animation: robot-blink 5s infinite;
+        }
+        
+        .mathpal-icon {
+            animation: mathpal-bob 2s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .tabs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .mathpal-workspace {
+                grid-template-columns: 1fr;
+            }
+            
+            .insight-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .concept-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            input, button, select, textarea {
+                font-size: 16px;
+                min-height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Centered Mathswell Navigation -->
+    <div class="mathswell-nav">
+        <a href="/" class="mw-link">
+            <img src="/logo-mathswell-square-mirror.svg" alt="Mathswell" width="28" height="28">
+            <span>MATHSWELL</span>
+        </a>
+    </div>
+    
+    <div class="container">
+        <!-- MathPal Disclosure -->
+        <div class="ai-disclosure-banner">
+            <div style="display: flex; align-items: center; gap: 0.75rem; justify-content: center;">
+                <div class="mathpal-icon">
+                    <svg width="40" height="40" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#e6fffb"/>
+                        <rect x="35" y="60" width="30" height="25" fill="#0f766e" rx="3"/>
+                        <rect x="30" y="35" width="40" height="30" fill="#10b981" rx="8"/>
+                        <line x1="50" y1="35" x2="50" y2="25" stroke="#0f766e" stroke-width="2"/>
+                        <circle cx="50" cy="23" r="3" fill="#f59e0b"/>
+                        <circle cx="40" cy="47" r="5" fill="white"/>
+                        <circle cx="60" cy="47" r="5" fill="white"/>
+                        <circle cx="40" cy="47" r="3" fill="#0f766e" class="robot-eye"/>
+                        <circle cx="60" cy="47" r="3" fill="#0f766e" class="robot-eye"/>
+                        <path d="M 40 55 Q 50 60 60 55" stroke="#0f766e" stroke-width="2" fill="none"/>
+                    </svg>
+                </div>
+                <div style="text-align: left;">
+                    <div style="font-weight: 600; color: var(--primary);">
+                        MathPal - Your AI Study Buddy
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">
+                        Learns alongside you • Can make mistakes • May be occasionally unavailable
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Centered Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="intro">
+                📚 Introduction
+            </button>
+            <button class="tab-btn" data-tab="explorer">
+                🎯 Explorer
+            </button>
+            <button class="tab-btn" data-tab="challenge">
+                🤝 Challenge with MathPal
+            </button>
+        </div>
+        
+        <!-- Tab 1: Introduction -->
+        <div id="intro" class="tab-content active">
+            <div class="hero-section">
+                <h1>📐 Equation of a Line</h1>
+                <p>Discover the magic formula that connects any two points with a straight path. Every line tells a story through its equation: where it starts (a point) and how it travels (the slope).</p>
+            </div>
+            
+            <div class="concept-cards">
+                <div class="concept-card">
+                    <div class="icon">📍</div>
+                    <h3>Point + Slope = Line</h3>
+                    <p>Any line needs just two things:</p>
+                    <div class="math-display">
+                        <span id="point-slope-formula"></span>
+                    </div>
+                    <p>One point <em>(x₁, y₁)</em> and the slope <em>m</em></p>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="icon">📊</div>
+                    <h3>Slope: The Constant Change</h3>
+                    <p>Slope tells us how much <em>y</em> changes when <em>x</em> increases by 1</p>
+                    <div class="math-display">
+                        <span id="slope-formula"></span>
+                    </div>
+                    <p>Rise over run between any two points!</p>
+                </div>
+                
+                <div class="concept-card">
+                    <div class="icon">⚡</div>
+                    <h3>Steepness & Direction</h3>
+                    <p>• Positive slope: line goes up ↗️<br>
+                    • Negative slope: line goes down ↘️<br>
+                    • Larger numbers = steeper lines<br>
+                    • m = 0: horizontal line</p>
+                </div>
+            </div>
+            
+            <div class="demo-section">
+                <h3 style="text-align: center; color: var(--primary); margin-bottom: 1rem;">
+                    🎮 Interactive Demo - Click to Move the Line!
+                </h3>
+                
+                <div class="preset-pills">
+                    <button class="preset-pill active" onclick="setDemoPreset('gentle')">Gentle Hill (m = 0.5)</button>
+                    <button class="preset-pill" onclick="setDemoPreset('steep')">Steep Mountain (m = 2)</button>
+                    <button class="preset-pill" onclick="setDemoPreset('downhill')">Downhill (m = -1)</button>
+                    <button class="preset-pill" onclick="setDemoPreset('flat')">Flat Road (m = 0)</button>
+                </div>
+                
+                <canvas id="demoCanvas" width="600" height="400"></canvas>
+                
+                <div class="info-display">
+                    <div id="demo-equation"></div>
+                    <div id="demo-info" style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-muted);"></div>
+                </div>
+            </div>
+            
+            <div class="key-insights">
+                <h3>💡 Two Ways to Think About Lines</h3>
+                <div class="insight-grid">
+                    <div class="insight-box">
+                        <strong>As a Recipe</strong><br>
+                        Start at any point, then follow the slope to draw the entire line
+                    </div>
+                    <div class="insight-box">
+                        <strong>As a Pattern</strong><br>
+                        Every point on the line follows the same rule: constant change rate
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn btn-primary" onclick="switchTab('explorer')">
+                    Try Explorer →
+                </button>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Explorer -->
+        <div id="explorer" class="tab-content">
+            <div class="control-panel">
+                <div class="control-group">
+                    <label>📍 Point on Line: (x₁, y₁)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" id="x1" value="2" step="1" min="-10" max="10" onchange="updateExplorer()">
+                        <input type="number" id="y1" value="3" step="1" min="-10" max="10" onchange="updateExplorer()">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>📐 Slope (m): <span id="slope-value">1</span></label>
+                    <input type="range" id="slope" min="-5" max="5" step="0.1" value="1" oninput="updateExplorer()">
+                    <small style="color: var(--text-muted);">-5 (steep down) ← → +5 (steep up)</small>
+                </div>
+                
+                <div class="control-group">
+                    <label>🎯 Second Point: (x₂, y₂)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" id="x2" value="5" step="1" min="-10" max="10" onchange="updateFromTwoPoints()">
+                        <input type="number" id="y2" value="6" step="1" min="-10" max="10" onchange="updateFromTwoPoints()">
+                    </div>
+                    <small style="color: var(--text-muted);">Change to calculate slope</small>
+                </div>
+            </div>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); margin-bottom: 1.5rem; text-align: center;">
+                <label style="display: inline-flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.75rem 1.5rem; background: white; border: 2px solid var(--primary); border-radius: 999px; font-weight: 600; color: var(--primary); transition: all 0.2s ease;" 
+                       onmouseenter="this.style.background='var(--interactive)'" 
+                       onmouseleave="this.style.background=document.getElementById('lockSlope').checked?'var(--interactive)':'white'">
+                    <input type="checkbox" id="lockSlope" onchange="toggleSlopeLock()" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary);">
+                    <span>🔒 Lock Slope (Create Parallel Lines)</span>
+                </label>
+                <div id="lockInfo" style="display: none; margin-top: 1rem; padding: 0.75rem; background: var(--interactive); border-radius: 8px; color: var(--primary);">
+                    <strong>Slope Locked at m = <span id="lockedSlopeValue">1</span>!</strong> Move any point to see parallel lines with the same slope.
+                </div>
+            </div>
+            
+            <canvas id="explorerCanvas" width="700" height="500"></canvas>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                <div class="info-display">
+                    <strong>Point-Slope Form:</strong><br>
+                    <span id="point-slope-eq"></span>
+                </div>
+                <div class="info-display">
+                    <strong>Slope-Intercept Form:</strong><br>
+                    <span id="slope-intercept-eq"></span>
+                </div>
+            </div>
+            
+            <div class="info-display" style="margin-top: 1rem;">
+                <div id="slope-info"></div>
+                <div id="special-info" style="margin-top: 0.5rem; color: var(--primary); font-weight: 600;"></div>
+            </div>
+            
+            <div class="control-buttons">
+                <button class="btn btn-secondary" onclick="resetExplorer()">↺ Reset</button>
+            </div>
+        </div>
+        
+        <!-- Tab 3: Challenge with MathPal -->
+        <div id="challenge" class="tab-content">
+            <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                <h3 style="text-align: center; color: var(--primary); margin-bottom: 1rem;">
+                    🎯 Line Challenge with MathPal
+                </h3>
+                <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem;">
+                    Work together with MathPal to find equations and understand lines!
+                </p>
+                
+                <div id="challenge-problem" style="background: var(--interactive); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: center; font-size: 1.1rem;">
+                    <!-- Problem will be generated here -->
+                </div>
+                
+                <canvas id="challengeCanvas" width="700" height="400" style="margin-bottom: 1.5rem;"></canvas>
+                
+                <div class="mathpal-workspace">
+                    <div class="workspace-panel" style="grid-column: 1 / -1;">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="color: var(--primary); font-weight: 600;">Your Answer:</label>
+                            <input type="text" id="student-answer" placeholder="Enter equation (e.g., y = 2x + 3)" 
+                                   style="width: 100%; padding: 0.5rem; border: 2px solid var(--primary); border-radius: 6px; margin-top: 0.5rem; font-size: 16px;">
+                        </div>
+                        
+                        <h4>
+                            <span class="mathpal-icon" style="display: inline-block;">🤖</span>
+                            MathPal's Thinking
+                        </h4>
+                        <div id="mathpal-thinking" class="mathpal-thinking">
+                            MathPal is thinking...
+                        </div>
+                        <div id="mathpal-response" style="background: var(--interactive); padding: 1rem; border-radius: 8px; min-height: 150px;">
+                            <em style="color: var(--text-muted);">MathPal is ready to help! Try the hints or check your work.</em>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hint-buttons">
+                    <button class="hint-btn" onclick="getHint('nudge')">
+                        💭 Nudge
+                    </button>
+                    <button class="hint-btn" onclick="getHint('pattern')">
+                        🔍 Pattern
+                    </button>
+                    <button class="hint-btn" onclick="getHint('collaborate')">
+                        🤝 Collaborate
+                    </button>
+                    <button class="hint-btn" onclick="getHint('reveal')">
+                        💡 Reveal
+                    </button>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn btn-primary" onclick="checkAnswer()">✓ Check My Work</button>
+                    <button class="btn btn-secondary" onclick="compareApproaches()">🔄 Compare Methods</button>
+                    <button class="btn btn-secondary" onclick="generateNewProblem()">📝 New Problem</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Render math with KaTeX
+        function renderMath() {
+            // Introduction formulas
+            katex.render("y - y_1 = m(x - x_1)", document.getElementById('point-slope-formula'));
+            katex.render("m = \\frac{y_2 - y_1}{x_2 - x_1} = \\frac{\\text{rise}}{\\text{run}}", document.getElementById('slope-formula'));
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            
+            // Initialize the canvas for the active tab
+            if (tabName === 'intro') initDemo();
+            if (tabName === 'explorer') initExplorer();
+            if (tabName === 'challenge') initChallenge();
+        }
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.dataset.tab);
+            });
+        });
+        
+        // Demo variables
+        let demoPoint = {x: 2, y: 3};
+        let demoSlope = 0.5;
+        
+        // Explorer variables
+        let explorerData = {
+            x1: 2, y1: 3,
+            slope: 1,
+            x2: 5, y2: 6,
+            slopeLocked: false,
+            previousLine: null
+        };
+        
+        // Challenge variables
+        let challengeProblem = null;
+        let hintsUsed = [];
+        
+        // Initialize Demo
+        function initDemo() {
+            const canvas = document.getElementById('demoCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Add click handler
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+                const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+                
+                // Convert to graph coordinates
+                demoPoint.x = (x - 300) / 30;
+                demoPoint.y = -(y - 200) / 30;
+                
+                drawDemo();
+            });
+            
+            drawDemo();
+        }
+        
+        function drawDemo() {
+            const canvas = document.getElementById('demoCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            drawGrid(ctx, canvas.width, canvas.height);
+            
+            // Draw axes
+            drawAxes(ctx, canvas.width, canvas.height);
+            
+            // Draw line
+            ctx.strokeStyle = '#0f766e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            // Calculate line endpoints
+            for (let x = -10; x <= 10; x += 0.1) {
+                const y = demoPoint.y + demoSlope * (x - demoPoint.x);
+                const screenX = 300 + x * 30;
+                const screenY = 200 - y * 30;
+                
+                if (x === -10) ctx.moveTo(screenX, screenY);
+                else ctx.lineTo(screenX, screenY);
+            }
+            ctx.stroke();
+            
+            // Draw point
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(300 + demoPoint.x * 30, 200 - demoPoint.y * 30, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw slope triangle
+            if (Math.abs(demoSlope) > 0.01) {
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                
+                const x2 = demoPoint.x + 2;
+                const y2 = demoPoint.y + demoSlope * 2;
+                
+                // Horizontal line
+                ctx.moveTo(300 + demoPoint.x * 30, 200 - demoPoint.y * 30);
+                ctx.lineTo(300 + x2 * 30, 200 - demoPoint.y * 30);
+                
+                // Vertical line
+                ctx.moveTo(300 + x2 * 30, 200 - demoPoint.y * 30);
+                ctx.lineTo(300 + x2 * 30, 200 - y2 * 30);
+                
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Labels
+                ctx.font = '14px sans-serif';
+                ctx.fillStyle = '#10b981';
+                ctx.fillText('run = 2', 300 + (demoPoint.x + 1) * 30, 200 - demoPoint.y * 30 + 20);
+                ctx.fillText(`rise = ${(demoSlope * 2).toFixed(1)}`, 300 + x2 * 30 + 10, 200 - (demoPoint.y + y2) / 2 * 30);
+            }
+            
+            // Update equation display
+            const b = demoPoint.y - demoSlope * demoPoint.x;
+            document.getElementById('demo-equation').innerHTML = 
+                `Equation: <strong>y = ${demoSlope.toFixed(1)}x ${b >= 0 ? '+' : ''}${b.toFixed(1)}</strong>`;
+            
+            document.getElementById('demo-info').innerHTML = 
+                `Point: (${demoPoint.x.toFixed(1)}, ${demoPoint.y.toFixed(1)}) | ` +
+                `Slope: ${demoSlope.toFixed(1)} | ` +
+                `${demoSlope > 0 ? 'Going up ↗️' : demoSlope < 0 ? 'Going down ↘️' : 'Horizontal →'}`;
+        }
+        
+        function setDemoPreset(type) {
+            // Update active pill
+            document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            switch(type) {
+                case 'gentle':
+                    demoSlope = 0.5;
+                    break;
+                case 'steep':
+                    demoSlope = 2;
+                    break;
+                case 'downhill':
+                    demoSlope = -1;
+                    break;
+                case 'flat':
+                    demoSlope = 0;
+                    break;
+            }
+            drawDemo();
+        }
+        
+        // Explorer functions
+        function initExplorer() {
+            updateExplorer();
+        }
+        
+        function toggleSlopeLock() {
+            const lockCheckbox = document.getElementById('lockSlope');
+            const lockLabel = lockCheckbox.parentElement;
+            explorerData.slopeLocked = lockCheckbox.checked;
+            
+            const lockInfo = document.getElementById('lockInfo');
+            if (explorerData.slopeLocked) {
+                lockInfo.style.display = 'block';
+                lockLabel.style.background = 'var(--interactive)';
+                document.getElementById('lockedSlopeValue').textContent = explorerData.slope.toFixed(2);
+                // Save current line as reference
+                explorerData.previousLine = {
+                    x1: explorerData.x1,
+                    y1: explorerData.y1,
+                    slope: explorerData.slope,
+                    intercept: explorerData.y1 - explorerData.slope * explorerData.x1
+                };
+                // Disable slope slider
+                document.getElementById('slope').disabled = true;
+                document.getElementById('slope').style.opacity = '0.5';
+            } else {
+                lockInfo.style.display = 'none';
+                lockLabel.style.background = 'white';
+                explorerData.previousLine = null;
+                // Enable slope slider
+                document.getElementById('slope').disabled = false;
+                document.getElementById('slope').style.opacity = '1';
+            }
+            drawExplorer();
+        }
+        
+        function updateExplorer() {
+            // Get values
+            explorerData.x1 = parseFloat(document.getElementById('x1').value);
+            explorerData.y1 = parseFloat(document.getElementById('y1').value);
+            
+            if (!explorerData.slopeLocked) {
+                explorerData.slope = parseFloat(document.getElementById('slope').value);
+                // Update locked slope display value if it exists
+                const lockedSlopeElement = document.getElementById('lockedSlopeValue');
+                if (lockedSlopeElement) {
+                    lockedSlopeElement.textContent = explorerData.slope.toFixed(2);
+                }
+            }
+            
+            // Update slope display
+            document.getElementById('slope-value').textContent = explorerData.slope.toFixed(1);
+            
+            // Calculate second point based on slope
+            explorerData.x2 = explorerData.x1 + 3;
+            explorerData.y2 = explorerData.y1 + explorerData.slope * 3;
+            
+            // Update second point inputs
+            document.getElementById('x2').value = explorerData.x2.toFixed(1);
+            document.getElementById('y2').value = explorerData.y2.toFixed(1);
+            
+            drawExplorer();
+            updateEquations();
+        }
+        
+        function updateFromTwoPoints() {
+            // Get all values
+            explorerData.x1 = parseFloat(document.getElementById('x1').value);
+            explorerData.y1 = parseFloat(document.getElementById('y1').value);
+            explorerData.x2 = parseFloat(document.getElementById('x2').value);
+            explorerData.y2 = parseFloat(document.getElementById('y2').value);
+            
+            // If slope is locked, adjust y2 to maintain the locked slope
+            if (explorerData.slopeLocked) {
+                explorerData.y2 = explorerData.y1 + explorerData.slope * (explorerData.x2 - explorerData.x1);
+                document.getElementById('y2').value = explorerData.y2.toFixed(1);
+            } else {
+                // Calculate slope from two points
+                if (Math.abs(explorerData.x2 - explorerData.x1) > 0.01) {
+                    explorerData.slope = (explorerData.y2 - explorerData.y1) / (explorerData.x2 - explorerData.x1);
+                    document.getElementById('slope').value = explorerData.slope;
+                    document.getElementById('slope-value').textContent = explorerData.slope.toFixed(2);
+                }
+            }
+            
+            drawExplorer();
+            updateEquations();
+        }
+        
+        function updateEquations() {
+            const m = explorerData.slope;
+            const b = explorerData.y1 - m * explorerData.x1;
+            
+            // Point-slope form
+            const pointSlopeHtml = `y ${explorerData.y1 >= 0 ? '-' : '+'} ${Math.abs(explorerData.y1).toFixed(1)} = ` +
+                                  `${m.toFixed(2)}(x ${explorerData.x1 >= 0 ? '-' : '+'} ${Math.abs(explorerData.x1).toFixed(1)})`;
+            document.getElementById('point-slope-eq').innerHTML = pointSlopeHtml;
+            
+            // Slope-intercept form
+            const slopeInterceptHtml = `y = ${m.toFixed(2)}x ${b >= 0 ? '+' : ''}${b.toFixed(2)}`;
+            document.getElementById('slope-intercept-eq').innerHTML = slopeInterceptHtml;
+            
+            // Slope information
+            let slopeInfo = `Slope = ${m.toFixed(2)}: `;
+            if (Math.abs(m) < 0.01) {
+                slopeInfo += 'Horizontal line (no change in y)';
+            } else if (m > 0) {
+                slopeInfo += `Line rises ${m.toFixed(2)} units for each unit right`;
+            } else {
+                slopeInfo += `Line falls ${Math.abs(m).toFixed(2)} units for each unit right`;
+            }
+            
+            // Add steepness info
+            if (Math.abs(m) > 2) {
+                slopeInfo += ' (Very steep!)';
+            } else if (Math.abs(m) > 1) {
+                slopeInfo += ' (Steep)';
+            } else if (Math.abs(m) > 0.01 && Math.abs(m) < 0.5) {
+                slopeInfo += ' (Gentle)';
+            }
+            
+            document.getElementById('slope-info').innerHTML = slopeInfo;
+            
+            // Special cases
+            let specialInfo = '';
+            if (Math.abs(b) < 0.01) {
+                specialInfo = '✨ This line passes through the origin (0, 0)';
+            } else if (Math.abs(m) < 0.01) {
+                specialInfo = '✨ Horizontal line: y = ' + explorerData.y1.toFixed(1);
+            } else if (explorerData.slopeLocked && explorerData.previousLine) {
+                const prevB = explorerData.previousLine.intercept;
+                specialInfo = `✨ Parallel lines! Both have slope ${m.toFixed(2)}, different y-intercepts (${prevB.toFixed(1)} and ${b.toFixed(1)})`;
+            }
+            document.getElementById('special-info').innerHTML = specialInfo;
+        }
+        
+        function drawExplorer() {
+            const canvas = document.getElementById('explorerCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            drawGrid(ctx, canvas.width, canvas.height);
+            
+            // Draw axes
+            drawAxes(ctx, canvas.width, canvas.height);
+            
+            // Draw previous line if slope is locked (showing parallel line)
+            if (explorerData.slopeLocked && explorerData.previousLine) {
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                drawLine(ctx, explorerData.previousLine.x1, explorerData.previousLine.y1, 
+                        explorerData.previousLine.slope, canvas.width, canvas.height);
+                ctx.setLineDash([]);
+                
+                // Label for parallel line
+                ctx.font = '14px sans-serif';
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillText(`Previous line (parallel, m = ${explorerData.slope.toFixed(2)})`, 10, 30);
+            }
+            
+            // Draw main line
+            ctx.strokeStyle = '#0f766e';
+            ctx.lineWidth = 3;
+            drawLine(ctx, explorerData.x1, explorerData.y1, explorerData.slope, canvas.width, canvas.height);
+            
+            // Draw points
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(350 + explorerData.x1 * 35, 250 - explorerData.y1 * 35, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(350 + explorerData.x2 * 35, 250 - explorerData.y2 * 35, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Labels for points
+            ctx.font = '12px sans-serif';
+            ctx.fillStyle = '#0f766e';
+            ctx.fillText(`(${explorerData.x1.toFixed(1)}, ${explorerData.y1.toFixed(1)})`, 
+                        350 + explorerData.x1 * 35 + 10, 250 - explorerData.y1 * 35 - 10);
+            ctx.fillText(`(${explorerData.x2.toFixed(1)}, ${explorerData.y2.toFixed(1)})`, 
+                        350 + explorerData.x2 * 35 + 10, 250 - explorerData.y2 * 35 - 10);
+            
+            // Draw slope triangle between points
+            if (Math.abs(explorerData.slope) > 0.01 && Math.abs(explorerData.x2 - explorerData.x1) > 0.5) {
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                
+                // Horizontal line
+                ctx.moveTo(350 + explorerData.x1 * 35, 250 - explorerData.y1 * 35);
+                ctx.lineTo(350 + explorerData.x2 * 35, 250 - explorerData.y1 * 35);
+                
+                // Vertical line
+                ctx.moveTo(350 + explorerData.x2 * 35, 250 - explorerData.y1 * 35);
+                ctx.lineTo(350 + explorerData.x2 * 35, 250 - explorerData.y2 * 35);
+                
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Labels for rise and run
+                ctx.font = '14px sans-serif';
+                ctx.fillStyle = '#10b981';
+                const midX = 350 + (explorerData.x1 + explorerData.x2) / 2 * 35;
+                const midY = 250 - (explorerData.y1 + explorerData.y2) / 2 * 35;
+                
+                ctx.fillText(`run = ${(explorerData.x2 - explorerData.x1).toFixed(1)}`, 
+                            midX, 250 - explorerData.y1 * 35 + 20);
+                ctx.fillText(`rise = ${(explorerData.y2 - explorerData.y1).toFixed(1)}`, 
+                            350 + explorerData.x2 * 35 + 10, midY);
+            }
+        }
+        
+        function drawLine(ctx, x1, y1, slope, width, height) {
+            ctx.beginPath();
+            
+            // Calculate line across entire canvas
+            for (let x = -15; x <= 15; x += 0.1) {
+                const y = y1 + slope * (x - x1);
+                const screenX = width/2 + x * 35;
+                const screenY = height/2 - y * 35;
+                
+                if (x === -15) ctx.moveTo(screenX, screenY);
+                else ctx.lineTo(screenX, screenY);
+            }
+            ctx.stroke();
+        }
+        
+        function resetExplorer() {
+            document.getElementById('x1').value = 2;
+            document.getElementById('y1').value = 3;
+            document.getElementById('slope').value = 1;
+            document.getElementById('lockSlope').checked = false;
+            document.getElementById('lockInfo').style.display = 'none';
+            document.getElementById('slope').disabled = false;
+            document.getElementById('slope').style.opacity = '1';
+            explorerData.slopeLocked = false;
+            explorerData.previousLine = null;
+            updateExplorer();
+        }
+        
+        // Challenge functions
+        function initChallenge() {
+            generateNewProblem();
+        }
+        
+        function generateNewProblem() {
+            hintsUsed = [];
+            document.querySelectorAll('.hint-btn').forEach(btn => btn.classList.remove('used'));
+            document.getElementById('student-answer').value = '';
+            document.getElementById('mathpal-response').innerHTML = 
+                '<em style="color: var(--text-muted);">MathPal is ready to help! Try the hints or check your work.</em>';
+            
+            // Generate random problem
+            const problemTypes = [
+                () => {
+                    // Two points given
+                    const x1 = Math.floor(Math.random() * 7 - 3);
+                    const y1 = Math.floor(Math.random() * 7 - 3);
+                    const x2 = x1 + Math.floor(Math.random() * 5 + 1);
+                    const y2 = y1 + Math.floor(Math.random() * 9 - 4);
+                    
+                    return {
+                        type: 'two-points',
+                        description: `Find the equation of the line passing through points (${x1}, ${y1}) and (${x2}, ${y2})`,
+                        x1, y1, x2, y2,
+                        slope: (y2 - y1) / (x2 - x1),
+                        intercept: y1 - ((y2 - y1) / (x2 - x1)) * x1
+                    };
+                },
+                () => {
+                    // Point and slope given
+                    const x1 = Math.floor(Math.random() * 7 - 3);
+                    const y1 = Math.floor(Math.random() * 7 - 3);
+                    const slope = (Math.floor(Math.random() * 9 - 4) / 2).toFixed(1);
+                    
+                    return {
+                        type: 'point-slope',
+                        description: `Find the equation of the line with slope ${slope} passing through point (${x1}, ${y1})`,
+                        x1, y1, 
+                        slope: parseFloat(slope),
+                        intercept: y1 - parseFloat(slope) * x1
+                    };
+                },
+                () => {
+                    // Parallel line
+                    const slope = (Math.floor(Math.random() * 7 - 3) / 2).toFixed(1);
+                    const x1 = Math.floor(Math.random() * 5 - 2);
+                    const y1 = Math.floor(Math.random() * 5 - 2);
+                    
+                    return {
+                        type: 'parallel',
+                        description: `Find the equation of the line parallel to y = ${slope}x + 2 passing through (${x1}, ${y1})`,
+                        x1, y1,
+                        slope: parseFloat(slope),
+                        intercept: y1 - parseFloat(slope) * x1
+                    };
+                }
+            ];
+            
+            const generator = problemTypes[Math.floor(Math.random() * problemTypes.length)];
+            challengeProblem = generator();
+            
+            document.getElementById('challenge-problem').innerHTML = 
+                `<strong>Problem:</strong> ${challengeProblem.description}`;
+            
+            drawChallenge();
+        }
+        
+        function drawChallenge() {
+            const canvas = document.getElementById('challengeCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid(ctx, canvas.width, canvas.height);
+            drawAxes(ctx, canvas.width, canvas.height);
+            
+            // Draw given information
+            if (challengeProblem.type === 'two-points' || challengeProblem.type === 'point-slope' || challengeProblem.type === 'parallel') {
+                // Draw point(s)
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(350 + challengeProblem.x1 * 35, 200 - challengeProblem.y1 * 35, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.font = '14px sans-serif';
+                ctx.fillStyle = '#0f766e';
+                ctx.fillText(`(${challengeProblem.x1}, ${challengeProblem.y1})`, 
+                            350 + challengeProblem.x1 * 35 + 10, 200 - challengeProblem.y1 * 35 - 10);
+                
+                if (challengeProblem.x2 !== undefined) {
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath();
+                    ctx.arc(350 + challengeProblem.x2 * 35, 200 - challengeProblem.y2 * 35, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillText(`(${challengeProblem.x2}, ${challengeProblem.y2})`, 
+                                350 + challengeProblem.x2 * 35 + 10, 200 - challengeProblem.y2 * 35 - 10);
+                }
+                
+                // Draw parallel reference line if needed
+                if (challengeProblem.type === 'parallel') {
+                    ctx.strokeStyle = '#ddd';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 5]);
+                    drawLine(ctx, 0, 2, challengeProblem.slope, canvas.width, canvas.height);
+                    ctx.setLineDash([]);
+                    
+                    ctx.font = '12px sans-serif';
+                    ctx.fillStyle = '#999';
+                    ctx.fillText(`Reference: y = ${challengeProblem.slope}x + 2`, 10, 30);
+                }
+            }
+        }
+        
+        async function getHint(level) {
+            const btn = event.target;
+            btn.classList.add('used');
+            hintsUsed.push(level);
+            
+            showMathPalThinking();
+            
+            // Simulated hints based on problem type and level
+            let hint = '';
+            
+            if (level === 'nudge') {
+                if (challengeProblem.type === 'two-points') {
+                    hint = "I'm thinking about the slope formula first. When I have two points, I always start with finding how much y changes compared to x.";
+                } else if (challengeProblem.type === 'point-slope') {
+                    hint = "We've got a point and a slope - that's everything we need! I'd use the point-slope form here.";
+                } else if (challengeProblem.type === 'parallel') {
+                    hint = "Parallel lines have the same slope, right? So I know what m is already!";
+                }
+            } else if (level === 'pattern') {
+                hint = `Let me see... ${challengeProblem.type === 'two-points' ? 
+                    `The rise is ${challengeProblem.y2 - challengeProblem.y1} and the run is ${challengeProblem.x2 - challengeProblem.x1}. What's that give us for slope?` :
+                    `With slope ${challengeProblem.slope} and point (${challengeProblem.x1}, ${challengeProblem.y1}), I can substitute into y - y₁ = m(x - x₁).`}`;
+            } else if (level === 'collaborate') {
+                hint = `Want to work together? I got slope = ${challengeProblem.slope.toFixed(2)}. Now we need to find b using one of our points. Which point should we use?`;
+            } else if (level === 'reveal') {
+                const answer = `y = ${challengeProblem.slope.toFixed(2)}x ${challengeProblem.intercept >= 0 ? '+' : ''}${challengeProblem.intercept.toFixed(2)}`;
+                hint = `I worked it out and got: ${answer}. Let's see how our methods compare! Did you use point-slope or slope-intercept form?`;
+                
+                // Draw the solution line
+                const canvas = document.getElementById('challengeCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.5;
+                drawLine(ctx, challengeProblem.x1, challengeProblem.y1, challengeProblem.slope, canvas.width, canvas.height);
+                ctx.globalAlpha = 1;
+            }
+            
+            hideMathPalThinking();
+            document.getElementById('mathpal-response').innerHTML = hint;
+        }
+        
+        async function checkAnswer() {
+            const studentAnswer = document.getElementById('student-answer').value.trim();
+            
+            if (!studentAnswer) {
+                document.getElementById('mathpal-response').innerHTML = 
+                    "Hey, looks like you haven't entered an answer yet. Give it a try first!";
+                return;
+            }
+            
+            showMathPalThinking();
+            
+            // Parse student answer (simplified)
+            const correctAnswer = `y = ${challengeProblem.slope.toFixed(2)}x ${challengeProblem.intercept >= 0 ? '+' : ''}${challengeProblem.intercept.toFixed(2)}`;
+            
+            // Check if answer is approximately correct (simplified checking)
+            const isCorrect = studentAnswer.toLowerCase().includes(challengeProblem.slope.toFixed(1)) ||
+                             studentAnswer.toLowerCase().includes(challengeProblem.slope.toFixed(2));
+            
+            let response = '';
+            if (isCorrect) {
+                response = `Nice work! I got the same answer: ${correctAnswer}. ` +
+                          `The slope of ${challengeProblem.slope.toFixed(2)} makes sense because ${
+                          challengeProblem.slope > 0 ? 'the line goes up from left to right' : 
+                          challengeProblem.slope < 0 ? 'the line goes down from left to right' : 
+                          'it\'s a horizontal line'}. Want to try another one?`;
+                
+                // Draw the correct line
+                const canvas = document.getElementById('challengeCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                drawLine(ctx, challengeProblem.x1, challengeProblem.y1, challengeProblem.slope, canvas.width, canvas.height);
+            } else {
+                response = `Hmm, I got something different. I found ${correctAnswer}. ` +
+                          `Let's check our work together. ${
+                          challengeProblem.type === 'two-points' ? 
+                          `Did you calculate the slope as (y₂-y₁)/(x₂-x₁)?` : 
+                          `Did you substitute the point into the equation?`} Want to compare our steps?`;
+            }
+            
+            hideMathPalThinking();
+            document.getElementById('mathpal-response').innerHTML = response;
+        }
+        
+        async function compareApproaches() {
+            showMathPalThinking();
+            
+            const approach = challengeProblem.type === 'two-points' ? 
+                `I used the two-point formula: First found slope = (${challengeProblem.y2}-${challengeProblem.y1})/(${challengeProblem.x2}-${challengeProblem.x1}) = ${challengeProblem.slope.toFixed(2)}, ` +
+                `then used point-slope form with (${challengeProblem.x1}, ${challengeProblem.y1}).` :
+                `I started with point-slope form: y - ${challengeProblem.y1} = ${challengeProblem.slope}(x - ${challengeProblem.x1}), ` +
+                `then simplified to get y = ${challengeProblem.slope.toFixed(2)}x ${challengeProblem.intercept >= 0 ? '+' : ''}${challengeProblem.intercept.toFixed(2)}.`;
+            
+            const response = `Here's how I approached it: ${approach} How did you tackle it? ` +
+                           `Sometimes there are multiple ways to get the same answer!`;
+            
+            hideMathPalThinking();
+            document.getElementById('mathpal-response').innerHTML = response;
+        }
+        
+        // Helper functions
+        function drawGrid(ctx, width, height) {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            // Vertical lines
+            for (let x = 0; x <= width; x += 35) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // Horizontal lines
+            for (let y = 0; y <= height; y += 35) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+        }
+        
+        function drawAxes(ctx, width, height) {
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(0, height/2);
+            ctx.lineTo(width, height/2);
+            ctx.stroke();
+            
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(width/2, 0);
+            ctx.lineTo(width/2, height);
+            ctx.stroke();
+            
+            // Labels
+            ctx.font = '12px sans-serif';
+            ctx.fillStyle = '#333';
+            ctx.fillText('x', width - 20, height/2 - 10);
+            ctx.fillText('y', width/2 + 10, 20);
+            
+            // Tick marks and numbers (simplified)
+            for (let i = -10; i <= 10; i++) {
+                if (i !== 0 && i % 2 === 0) {
+                    // X-axis numbers
+                    ctx.fillText(i.toString(), width/2 + i * 35 - 5, height/2 + 20);
+                    // Y-axis numbers
+                    ctx.fillText(i.toString(), width/2 + 10, height/2 - i * 35 + 5);
+                }
+            }
+        }
+        
+        function showMathPalThinking() {
+            document.getElementById('mathpal-thinking').classList.add('active');
+        }
+        
+        function hideMathPalThinking() {
+            document.getElementById('mathpal-thinking').classList.remove('active');
+        }
+        
+        // MathPal API function (placeholder - would connect to actual API)
+        async function callMathPalAI(prompt) {
+            showMathPalThinking();
+            
+            // Simulated API call
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            hideMathPalThinking();
+            
+            // Return fallback for demo
+            return "Let's work through this together step by step!";
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            renderMath();
+            initDemo();
+        });
+    </script>
+</body>
+</html>
